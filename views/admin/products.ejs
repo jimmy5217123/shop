@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= pageTitle %> - 管理後台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* 後台專屬微調樣式 */
+        body { 
+            background-color: #f4f6f9; /* 更柔和的背景色 */
+        }
+        .text-brown { color: #6b4c3a !important; }
+        
+        /* 自訂表頭：移除死板的黑色，換成柔和的大地色 */
+        .table-custom-header th {
+            background-color: #f2e3d5; 
+            color: #6b4c3a;
+            font-weight: bold;
+            border-bottom: 2px solid #e0c8b6;
+        }
+        
+        /* 統一商品圖片尺寸與圓角 */
+        .product-img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        /* 卡片懸浮陰影 */
+        .admin-card {
+            border: none;
+            border-radius: 1rem;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08);
+            overflow: hidden; /* 讓內部的表格圓角不會破版 */
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 shadow-sm py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold fs-5" href="/admin/products">
+                🐾 胖胖手作小舖 | 店長後台
+            </a>
+        </div>
+    </nav>
+
+    <div class="container mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold text-brown mb-0">📦 商品管理清單</h3>
+            
+            <div class="d-flex gap-2">
+                <a href="/admin/orders" class="btn btn-outline-secondary fw-bold rounded-pill px-3 shadow-sm">
+                    📝 檢視訂單
+                </a>
+                <a href="/admin/add-product" class="btn btn-warning fw-bold rounded-pill px-3 shadow-sm">
+                    + 新增商品
+                </a>
+            </div>
+        </div>
+
+        <div class="card admin-card">
+            <div class="table-responsive"> 
+                <table class="table table-hover align-middle mb-0 text-center">
+                    <thead class="table-custom-header">
+                        <tr>
+                            <th class="py-3">圖片</th>
+                            <th class="py-3 text-start">名稱</th>
+                            <th class="py-3">價格</th>
+                            <th class="py-3">狀態</th>
+                            <th class="py-3">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (prods.length > 0) { %>
+                            <% prods.forEach(p => { %>
+                                <tr>
+                                    <td class="py-3">
+                                        <img src="<%= p.imageUrl %>" class="product-img" alt="<%= p.title %>">
+                                    </td>
+                                    <td class="text-start fw-bold text-dark fs-6">
+                                        <%= p.title %>
+                                    </td>
+                                    <td class="text-secondary fw-bold">
+                                        NT$ <%= p.price %>
+                                    </td>
+                                    <td>
+                                        <% if (p.isActive) { %>
+                                            <span class="badge bg-success rounded-pill px-3 py-2 shadow-sm">上架中</span>
+                                        <% } else { %>
+                                            <span class="badge bg-secondary rounded-pill px-3 py-2 shadow-sm">已下架</span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <form action="/admin/toggle-product" method="POST" class="m-0">
+                                            <input type="hidden" name="productId" value="<%= p._id %>">
+                                            <button type="submit" class="btn btn-sm rounded-pill px-3 fw-bold <%= p.isActive ? 'btn-outline-danger' : 'btn-outline-primary' %>">
+                                                <%= p.isActive ? '下架' : '重新上架' %>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="5" class="py-5 text-muted">
+                                    <div class="fs-1 mb-2">🥐</div>
+                                    <h5 class="fw-bold">目前架上還沒有商品喔，趕快去新增吧！</h5>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
